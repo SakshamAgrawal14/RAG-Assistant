@@ -19,3 +19,5 @@ env/
 
 # Temporary files
 *.log
+
+*.png

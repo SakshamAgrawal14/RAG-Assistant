@@ -1,151 +1,140 @@
-# 📚 Multi-Document RAG Assistant
+# 📚 PDF RAG Assistant
 
-A Retrieval-Augmented Generation (RAG) assistant capable of answering questions from one or more PDF documents using semantic search, FAISS vector retrieval, CrossEncoder reranking, and Google Gemini.
-
-Users can upload their own PDFs through a Streamlit interface and receive grounded answers with source citations.
+A Retrieval-Augmented Generation (RAG) system built from scratch using FAISS, Sentence Transformers, CrossEncoder reranking, and Google's Gemini API. The project also includes equivalent implementations using LangChain and LangGraph to compare manual, framework-based, and agentic RAG workflows.
 
 ---
 
 ## Features
 
-- 📄 Upload one or more PDF documents
-- 🔍 Semantic search using Sentence Transformers
-- ⚡ Fast vector retrieval with FAISS
-- 🎯 CrossEncoder reranking for improved relevance
-- 🤖 Answer generation using Gemini 2.5 Flash
-- 📚 Expandable source chunks for transparency
-- 📊 Multi-document retrieval support
-- 🖥️ Interactive Streamlit interface
-- 📈 Retrieval evaluation using Hit@5, Recall@5 and Precision@5
+- Multi-document PDF ingestion
+- Automatic document chunking
+- Semantic retrieval using MiniLM embeddings
+- FAISS vector search
+- CrossEncoder reranking
+- Answer generation with Gemini 2.5 Flash
+- Upload custom PDF documents through a Streamlit interface
+- Cached pipeline for faster repeated queries
+- LangChain implementation
+- LangGraph agentic workflow with answer verification and retry
 
 ---
 
-## Architecture
+## Repository Structure
 
 ```
-               PDF Upload
-                    │
-                    ▼
-            Text Extraction
-                    │
-                    ▼
-               Chunking
-                    │
-                    ▼
-          Sentence Embeddings
-                    │
-                    ▼
-               FAISS Index
-                    │
-                    ▼
-          Top-k Chunk Retrieval
-                    │
-                    ▼
-       CrossEncoder Reranking
-                    │
-                    ▼
-          Relevant Context
-                    │
-                    ▼
-         Gemini 2.5 Flash LLM
-                    │
-                    ▼
-        Answer + Source Citations
-```
-
----
-
-## Evaluation
-
-Retrieval performance was evaluated on an automatically generated benchmark dataset.
-
-| Method | Hit@5 | Recall@5 | Precision@5 |
-|---------|------:|---------:|------------:|
-| FAISS | **0.912** | **0.659** | **0.294** |
-| FAISS + CrossEncoder | **0.941** | **0.752** | **0.335** |
-
-The CrossEncoder reranker consistently improved retrieval quality across all evaluation metrics.
-
----
-
-## Tech Stack
-
-- Python
-- Streamlit
-- PyMuPDF
-- Sentence Transformers
-- FAISS
-- CrossEncoder (MS MARCO MiniLM)
-- Google Gemini 2.5 Flash
-- LangChain Text Splitters
-
----
-
-## Project Structure
-
-```
-RAG-Assistant/
-│
-├── Data/
-├── evaluation/
-├── notebooks/
-├── src/
-│   ├── answer_generator.py
-│   ├── chunker.py
-│   ├── document_loader.py
-│   ├── embedder.py
-│   ├── indexer.py
-│   ├── pipeline.py
-│   ├── reranker.py
-│   └── retriever.py
-│
-├── streamlit_app.py
+.
+├── src/                # Custom RAG implementation
+├── langchain_impl/     # LangChain implementation
+├── langgraph_impl/     # LangGraph implementation
+├── evaluation/         # Retrieval evaluation dataset
+├── Data/               # Sample research papers
+├── streamlit_app.py    # Streamlit application
 ├── requirements.txt
-├── .env.example
-├── README.md
-└── .gitignore
+└── README.md
 ```
+
+---
+
+## Custom RAG Pipeline
+
+```
+PDFs
+   │
+   ▼
+Chunking
+   │
+   ▼
+MiniLM Embeddings
+   │
+   ▼
+FAISS Retrieval
+   │
+   ▼
+CrossEncoder Reranking
+   │
+   ▼
+Gemini 2.5 Flash
+```
+
+---
+
+## LangChain Implementation
+
+The repository also contains an equivalent implementation built using LangChain abstractions, including:
+
+- PyMuPDFLoader
+- RecursiveCharacterTextSplitter
+- HuggingFaceEmbeddings
+- FAISS VectorStore
+
+This demonstrates how the same retrieval pipeline can be implemented using framework components while keeping the underlying retrieval models unchanged.
+
+---
+
+## LangGraph Implementation
+
+The LangGraph version extends the pipeline with a verification step.
+
+```
+Retrieve
+    │
+    ▼
+Generate Answer
+    │
+    ▼
+Verify Answer
+    │
+ ┌──┴──┐
+ │     │
+Pass  Retry
+ │     │
+ ▼     ▼
+ End Retrieve More
+          │
+          ▼
+      Generate Again
+```
+
+The graph performs one additional retrieval if the generated answer is not sufficiently supported by the retrieved context.
 
 ---
 
 ## Installation
 
-Clone the repository.
-
 ```bash
-git clone <repository-url>
+git clone https://github.com/SakshamAgrawal14/RAG-Assistant.git
+
 cd RAG-Assistant
-```
 
-Install the dependencies.
-
-```bash
 pip install -r requirements.txt
 ```
 
-Create a `.env` file.
+Create a `.env` file:
 
-```text
-GEMINI_API_KEY=YOUR_API_KEY
+```
+GEMINI_API_KEY=your_api_key_here
 ```
 
-Run the application.
+---
+
+## Run
+
+### Streamlit App
 
 ```bash
 streamlit run streamlit_app.py
 ```
 
+### LangChain Implementation
+
+```bash
+py -3.13 -m langchain_impl.app
+```
+
+### LangGraph Implementation
+
+```bash
+py -3.13 -m langgraph_impl.app
+```
+
 ---
-
-## Usage
-
-1. Upload one or more PDF documents.
-2. Ask a question about the uploaded documents.
-3. View the generated answer.
-4. Inspect the retrieved source chunks for transparency.
-
----
-
-## Acknowledgements
-
-This project was built to explore Retrieval-Augmented Generation from first principles. Instead of relying on high-level frameworks, the retrieval pipeline, reranking workflow and evaluation methodology were implemented manually before exploring framework-based abstractions.
